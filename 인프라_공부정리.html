@@ -1,0 +1,321 @@
+<title>인프라 공부 정리 · 2026-08-18</title>
+<style>
+  :root{
+    --bg:#f3f1ec; --surface:#fbfaf7; --surface-2:#f0ede6;
+    --ink:#20242c; --muted:#5e6470; --faint:#8b909b;
+    --border:#ddd8ce; --rule:#e7e3da;
+    --accent:#3b5bdb;      /* 인디고 — 강조 */
+    --accent-soft:#e7ebfb;
+    --code:#b8482e;        /* 용어/코드 */
+    --ok:#1a7f46; --warn:#b45309;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12141a; --surface:#191c24; --surface-2:#14171e;
+      --ink:#e8eaef; --muted:#9aa1ad; --faint:#6b7280;
+      --border:#2a2e39; --rule:#232732;
+      --accent:#7d93f5; --accent-soft:#1e2440;
+      --code:#e59275; --ok:#4fd07f; --warn:#f0a951;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12141a; --surface:#191c24; --surface-2:#14171e;
+    --ink:#e8eaef; --muted:#9aa1ad; --faint:#6b7280;
+    --border:#2a2e39; --rule:#232732;
+    --accent:#7d93f5; --accent-soft:#1e2440;
+    --code:#e59275; --ok:#4fd07f; --warn:#f0a951;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    line-height:1.68; -webkit-font-smoothing:antialiased}
+  .mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+  code{font-family:ui-monospace,Consolas,monospace; font-size:.88em; color:var(--code);
+    background:color-mix(in srgb,var(--code) 10%,transparent); padding:1px 6px; border-radius:5px}
+  .wrap{max-width:820px; margin:0 auto; padding:52px 26px 90px}
+  header{margin-bottom:14px}
+  .kicker{font-family:ui-monospace,Consolas,monospace; font-size:12px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 10px}
+  h1{font-size:32px; line-height:1.14; margin:0 0 8px; letter-spacing:-.015em; text-wrap:balance}
+  .lead{color:var(--muted); font-size:15.5px; margin:0; max-width:60ch}
+  .meta{margin-top:18px; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:var(--faint)}
+  /* TOC */
+  nav.toc{margin:34px 0 8px; background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:20px 22px}
+  nav.toc .t{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px}
+  nav.toc ol{margin:0; padding:0; list-style:none; counter-reset:toc}
+  nav.toc li{counter-increment:toc; margin:0}
+  nav.toc a{display:flex; gap:12px; align-items:baseline; text-decoration:none; color:var(--ink);
+    padding:7px 0; border-bottom:1px solid var(--rule)}
+  nav.toc li:last-child a{border-bottom:none}
+  nav.toc a::before{content:counter(toc,decimal-leading-zero); font-family:ui-monospace,Consolas,monospace;
+    font-size:12.5px; color:var(--accent); min-width:26px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc .sm{color:var(--muted); font-size:13px; margin-left:auto}
+  /* sections */
+  section{margin-top:52px; scroll-margin-top:20px}
+  .num{font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--accent); letter-spacing:.05em}
+  h2{font-size:23px; margin:6px 0 4px; letter-spacing:-.01em; text-wrap:balance}
+  .oneline{color:var(--muted); font-size:15px; margin:0 0 20px; font-style:italic}
+  h3{font-size:14px; letter-spacing:.03em; text-transform:uppercase; color:var(--muted);
+    margin:26px 0 8px; display:flex; align-items:center; gap:9px}
+  h3::before{content:""; width:14px; height:2px; background:var(--accent); border-radius:2px}
+  p{margin:10px 0}
+  .sys{background:var(--accent-soft); border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));
+    border-radius:12px; padding:15px 18px; margin:16px 0}
+  .sys .h{font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:6px}
+  .analogy{border-left:3px solid var(--accent); padding:2px 0 2px 16px; margin:16px 0; color:var(--ink)}
+  .analogy b{color:var(--accent)}
+  .terms{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px}
+  .term{font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--muted);
+    background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:4px 9px}
+  .term b{color:var(--ink); font-weight:600}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--rule); vertical-align:top}
+  th{font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:600}
+  td.mono,th.mono{font-family:ui-monospace,Consolas,monospace}
+  .tbl-wrap{overflow-x:auto}
+  .callout{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--warn);
+    border-radius:10px; padding:13px 16px; margin:16px 0; font-size:14px}
+  .callout b{color:var(--warn)}
+  hr.div{border:none; border-top:1px solid var(--border); margin:0}
+  footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13.5px}
+  footer .mono{color:var(--faint)}
+  a.link{color:var(--accent); text-decoration:none}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="kicker">GN_ATrain · 인프라 학습 노트</p>
+    <h1>내 시스템으로 배우는 개발 인프라</h1>
+    <p class="lead">GN_ATrain 플랫폼(57 서버)을 교재 삼아, 네트워크부터 GPU 서빙까지 하나씩 정리했습니다. 각 주제를 <b>개념 → 비유 → 왜 중요 → 내 시스템의 어디</b> 순서로 봅니다.</p>
+    <p class="meta">2026-08-18 · 웹 아키텍처(1번)는 제외 · 네트워크(2번)부터</p>
+  </header>
+
+  <nav class="toc">
+    <div class="t">목차</div>
+    <ol>
+      <li><a href="#net">네트워크 기본 <span class="sm">IP · 포트 · DNS</span></a></li>
+      <li><a href="#docker">Docker · 컨테이너 <span class="sm">이미지 · 볼륨 · compose</span></a></li>
+      <li><a href="#db">데이터베이스 · SQL <span class="sm">색인 · 쿼리</span></a></li>
+      <li><a href="#store">저장소 · 백업 <span class="sm">오브젝트 · RAID · NAS</span></a></li>
+      <li><a href="#linux">리눅스 · SSH <span class="sm">셸 · 키 인증</span></a></li>
+      <li><a href="#gpu">모델 서빙 · GPU <span class="sm">vLLM · 양자화 · VRAM</span></a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 NETWORK -->
+  <section id="net">
+    <span class="num">SECTION 01</span>
+    <h2>네트워크 기본 — 요청이 서버에 닿는 길</h2>
+    <p class="oneline">"이름을 치면 어떻게 특정 컴퓨터의 특정 프로그램까지 도달하는가"</p>
+
+    <h3>개념</h3>
+    <p><b>IP 주소</b>는 네트워크에서 컴퓨터의 "집 주소"입니다 (예: <code>192.168.0.57</code>). <b>포트</b>는 그 집 안의 "몇 호"로, 한 컴퓨터에서 여러 프로그램을 구분합니다 (웹=80, API=8010, DB=5433). <b>DNS</b>는 사람이 외우기 쉬운 이름(도메인)을 IP로 바꿔주는 "전화번호부"입니다.</p>
+    <p><b>사설 IP</b>(192.168.x.x)는 우리 사무실 안에서만 통하는 주소, <b>공인 IP</b>는 인터넷 전체에서 통하는 주소입니다. 57은 사설 IP라 사내에서만 접속됩니다.</p>
+
+    <div class="analogy">
+      <b>비유 — 아파트.</b> IP = 아파트 동 주소(101동), 포트 = 호수(1503호), DNS = "김씨네 집이 어디죠?"에 "101동 1503호요"라고 답해주는 관리사무소. 도메인 이름을 쳐도 결국 DNS가 IP로 바꿔야 도착합니다.
+    </div>
+
+    <h3>왜 중요한가</h3>
+    <p>이걸 알면 "왜 <code>192.168.0.57:8010</code>은 되는데 <code>gn-atrain</code>은 안 되나", "포트 충돌이 뭔가", "방화벽이 왜 막나"를 스스로 이해합니다. 서버 연결 문제의 90%가 여기서 풀립니다.</p>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0">웹 <code>192.168.0.57:80</code>, API <code>:8010</code>, DB <code>:5433</code> — 전부 같은 IP에 <b>포트로 구분</b>. 도메인(gn-atrain)이 안 됐던 건 DNS(이름→IP 번역기)를 사내에 안 둬서였고, 그래서 그냥 IP로 갑니다.</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>IP</b> 컴퓨터 주소</span>
+      <span class="term"><b>Port</b> 프로그램 구분</span>
+      <span class="term"><b>DNS</b> 이름→IP</span>
+      <span class="term"><b>사설/공인 IP</b> 내부/인터넷</span>
+      <span class="term"><b>hosts</b> PC별 수동 이름표</span>
+      <span class="term"><b>방화벽</b> 포트 차단</span>
+    </div>
+  </section>
+  <hr class="div">
+
+  <!-- 2 DOCKER -->
+  <section id="docker">
+    <span class="num">SECTION 02</span>
+    <h2>Docker · 컨테이너 — 프로그램을 통째로 포장</h2>
+    <p class="oneline">"내 PC에선 되는데 서버에선 안 돼요"를 없애는 기술</p>
+
+    <h3>개념</h3>
+    <p><b>컨테이너</b>는 프로그램 + 그게 필요한 모든 것(라이브러리·설정)을 <b>한 상자에 포장</b>한 것입니다. 어느 컴퓨터에서 열든 똑같이 동작합니다. <b>이미지</b>는 그 상자의 "설계 도면(붕어빵 틀)", <b>컨테이너</b>는 그 틀로 찍어낸 "실제 붕어빵(실행 중인 것)"입니다.</p>
+    <p><b>볼륨</b>은 컨테이너가 지워져도 남는 "외장 저장 공간"입니다 (DB 데이터가 여기 저장돼서 컨테이너를 새로 만들어도 데이터가 유지됨). <b>docker compose</b>는 여러 컨테이너(웹+API+DB…)를 파일 하나로 한 번에 켜고 끄는 도구입니다.</p>
+
+    <div class="analogy">
+      <b>비유 — 밀키트.</b> 이미지 = 밀키트(재료+레시피 포장), 컨테이너 = 그걸 실제로 조리한 요리, 볼륨 = 요리와 별도로 보관하는 반찬통(냄비 치워도 남음), compose = "이 밀키트 8개 한 번에 조리해" 하는 주문서.
+    </div>
+
+    <h3>왜 중요한가</h3>
+    <p>님 시스템은 <b>전부 도커</b>입니다. 이걸 알면 서비스 재시작·로그 확인·업데이트를 스스로 할 수 있습니다. 오늘 26→57 이관도 결국 "컨테이너와 볼륨을 옮긴 것"입니다.</p>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0">57에 컨테이너 10개(web·api·worker·db·redis·qdrant·minio·vllm·vlm…)가 <code>docker compose</code>로 관리됩니다. 데이터는 <b>볼륨</b>(pgdata·miniodata·qdrantdata)에 있어서 컨테이너를 새로 만들어도 안전. 자주 쓰는 명령: <code>docker ps</code>(목록) · <code>docker compose up -d</code>(켜기) · <code>docker logs</code>(로그).</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>image</b> 설계 도면</span>
+      <span class="term"><b>container</b> 실행 중 인스턴스</span>
+      <span class="term"><b>volume</b> 영속 저장</span>
+      <span class="term"><b>compose</b> 다중 컨테이너 관리</span>
+      <span class="term"><b>port 매핑</b> 8010:8000</span>
+      <span class="term"><b>image pull</b> 이미지 받기</span>
+    </div>
+  </section>
+  <hr class="div">
+
+  <!-- 3 DB -->
+  <section id="db">
+    <span class="num">SECTION 03</span>
+    <h2>데이터베이스 · SQL — 구조화된 데이터의 색인</h2>
+    <p class="oneline">"5번 프로젝트의 지난주 모델만 줘" 같은 질문에 답하는 곳</p>
+
+    <h3>개념</h3>
+    <p><b>DB</b>는 데이터를 <b>표(테이블)</b> 형태로 — 행(레코드)과 열(속성) — 저장하고, <b>쿼리(SQL)</b>로 원하는 것만 빠르게 검색·필터하는 시스템입니다. <code>SELECT</code>(조회) · <code>INSERT</code>(추가) · <code>UPDATE</code>(수정) · <code>DELETE</code>(삭제)가 기본입니다.</p>
+    <p>중요 원칙: <b>큰 파일(모델·이미지)은 DB에 안 넣습니다.</b> DB엔 "그 파일이 어디 있는지 경로(주소)"만 저장하고, 실제 파일은 저장소(MinIO)에 둡니다.</p>
+
+    <div class="analogy">
+      <b>비유 — 도서관 검색대.</b> DB = 검색 시스템(제목·저자·위치번호를 빠르게 찾음), 실제 책 = 저장소(MinIO)의 파일. 검색대에서 "위치 A-3-5" 찾고, 서가에서 진짜 책을 꺼냅니다. 책을 검색대에 통째로 넣진 않죠.
+    </div>
+
+    <h3>왜 중요한가</h3>
+    <p>DB를 알면 "데이터가 실제로 어떻게 저장·조회되는지"가 보입니다. 웹이 "사람마다 다른 답"을 주는 것도 결국 API가 <b>DB를 쿼리</b>하기 때문입니다.</p>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0"><b>PostgreSQL</b>(<code>:5433</code>)에 projects·runs·artifacts·users 등의 테이블이 있습니다. 모델 아티팩트 행에는 파일 자체가 아니라 <b>MinIO 경로</b>가 들어있고, 다운로드 시 그 경로로 MinIO에서 실제 파일을 꺼냅니다. (오늘 이관 때 <code>pg_dump</code>로 이 DB를 통째로 옮겼습니다.)</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>table</b> 표(행·열)</span>
+      <span class="term"><b>SELECT</b> 조회</span>
+      <span class="term"><b>INSERT/UPDATE</b> 추가·수정</span>
+      <span class="term"><b>index</b> 빠른 검색</span>
+      <span class="term"><b>pg_dump</b> 백업/내보내기</span>
+      <span class="term"><b>메타데이터</b> 파일 경로 등</span>
+    </div>
+  </section>
+  <hr class="div">
+
+  <!-- 4 STORAGE -->
+  <section id="store">
+    <span class="num">SECTION 04</span>
+    <h2>저장소 · 백업 — 파일은 어디에, 어떻게 안전하게</h2>
+    <p class="oneline">모델·데이터셋 같은 "무거운 파일"을 담고 지키는 방법</p>
+
+    <h3>개념</h3>
+    <p>저장 방식은 크게 셋입니다. <b>파일 스토리지</b>(폴더/파일 구조, NAS가 이 방식), <b>블록 스토리지</b>(디스크 자체), <b>오브젝트 스토리지</b>(파일을 "객체 + 주소"로 다루는 S3 방식 — 대용량·웹 친화적). <b>MinIO</b>는 오브젝트 스토리지(사내용 S3)입니다.</p>
+    <p><b>RAID</b>는 디스크 여러 개를 묶어 <b>하나 고장나도 데이터가 살아남게</b> 하는 기술입니다. <b>NAS</b>는 이 RAID + 네트워크 공유를 갖춘 "파일 저장 전용 장비"입니다. <b>백업</b>은 데이터의 사본을 다른 곳에 두는 것 — 저장소가 통째로 죽어도 복구할 최후의 보루입니다.</p>
+
+    <div class="analogy">
+      <b>비유 — 창고.</b> MinIO/NAS = 물건(파일) 보관 창고, DB = 창고 물건들의 장부(어디에 뭐가). RAID = 창고에 <b>사본 선반</b>을 둬서 선반 하나 무너져도 물건이 남게 함. 백업 = 아예 <b>다른 건물</b>에 사본 창고를 두는 것.
+    </div>
+
+    <h3>왜 중요한가 <span style="color:var(--warn)">(지금 님한테 제일 중요)</span></h3>
+    <p>현재 57 디스크가 <b>데이터 유일본</b>입니다. 이 디스크가 고장나면 프로젝트·학습모델·DB가 전부 사라집니다. 저장소·백업을 이해해야 "데이터를 어떻게 안 잃을지"를 판단할 수 있습니다.</p>
+
+    <div class="callout"><b>실무 포인트.</b> 학습 모델이 쌓일수록 백업 대책이 필요합니다. NAS가 있으면 RAID+백업 대상으로 최적이고, 없으면 최소한 <b>주기적 백업 스크립트</b>(pg_dump + MinIO 미러 → 다른 디스크)라도 걸어두는 게 안전합니다.</p>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0">파일 저장 = <b>MinIO</b>(<code>:9010</code>, 버킷 <code>aitrain</code> ~548MB) — 데이터셋·학습 모델. DB(구조화 데이터)와 짝을 이룹니다. NAS는 아직 없음 → 백업이 없는 상태. 26을 내릴 때 볼륨은 백업으로 남겨뒀습니다.</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>오브젝트 스토리지</b> S3/MinIO</span>
+      <span class="term"><b>NAS</b> 네트워크 파일 저장</span>
+      <span class="term"><b>RAID</b> 디스크 이중화</span>
+      <span class="term"><b>버킷</b> 저장 공간 단위</span>
+      <span class="term"><b>백업/스냅샷</b> 사본</span>
+      <span class="term"><b>단일 장애점(SPOF)</b> 유일본 위험</span>
+    </div>
+  </section>
+  <hr class="div">
+
+  <!-- 5 LINUX -->
+  <section id="linux">
+    <span class="num">SECTION 05</span>
+    <h2>리눅스 · SSH — 서버를 다루는 기본기</h2>
+    <p class="oneline">GPU 서버들이 다 리눅스이고, 원격 접속은 SSH로 한다</p>
+
+    <h3>개념</h3>
+    <p><b>리눅스</b>는 서버에서 표준으로 쓰는 운영체제입니다. <b>셸(명령어)</b>로 조작합니다: <code>cd</code>(이동) <code>ls</code>(목록) <code>cat</code>(내용) <code>grep</code>(검색) <code>ps</code>(프로세스) <code>df</code>(디스크). <b>SSH</b>는 원격 서버에 안전하게 접속하는 통로이고, <b>SSH 키 인증</b>은 비밀번호 대신 "열쇠 파일"로 로그인하는 방식(더 안전하고, 비번 바뀌어도 안 끊김)입니다.</p>
+
+    <div class="analogy">
+      <b>비유 — 원격 조종.</b> SSH = 멀리 있는 서버의 리모컨. 비밀번호 로그인 = 매번 도어락 번호 입력, SSH 키 = 전용 열쇠(한 번 등록하면 계속 통함). 오늘 H100·Titan·57에 이 "열쇠"를 등록해서 비번 없이 접속하게 만들었습니다.
+    </div>
+
+    <h3>왜 중요한가</h3>
+    <p>학습이 도는 GPU 서버(H100·Titan)는 전부 리눅스이고 SSH로 붙습니다. 기본 명령과 SSH만 알아도 서버 상태 확인·문제 진단을 스스로 할 수 있습니다.</p>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0">플랫폼 워커가 <b>SSH 키 인증</b>으로 GPU 서버에 붙어 학습 컨테이너를 띄웁니다. 키 파일은 <code>Desktop\GN_서버정보</code>에 보관 중. 서버 상태는 <code>nvidia-smi</code>(GPU) · <code>docker ps</code> · <code>df -h</code>(디스크)로 확인.</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>SSH</b> 원격 접속</span>
+      <span class="term"><b>키 인증</b> 열쇠 파일 로그인</span>
+      <span class="term"><b>셸</b> 명령어 환경</span>
+      <span class="term"><b>ls/cd/grep</b> 기본 명령</span>
+      <span class="term"><b>nvidia-smi</b> GPU 상태</span>
+      <span class="term"><b>권한(sudo)</b> 관리자 실행</span>
+    </div>
+  </section>
+  <hr class="div">
+
+  <!-- 6 GPU -->
+  <section id="gpu">
+    <span class="num">SECTION 06</span>
+    <h2>모델 서빙 · GPU — LLM을 실제로 돌리는 층</h2>
+    <p class="oneline">모델을 API로 띄우고, GPU 메모리에 맞게 얹는 방법 (님 강점과 맞닿는 부분)</p>
+
+    <h3>개념</h3>
+    <p><b>모델 서빙</b>은 학습된 모델을 "API 서버로 띄워" 요청하면 답을 주게 만드는 것입니다. <b>vLLM</b>이 그 역할(OpenAI 호환 API로 LLM 서빙)을 합니다. <b>VRAM</b>(GPU 메모리)이 핵심 제약 — 모델이 여기 안 들어가면 못 돌립니다.</p>
+    <p><b>양자화(Quantization)</b>는 모델 가중치를 낮은 정밀도(16bit→4bit)로 줄여 <b>VRAM을 절반 이하로</b> 만드는 기술입니다. <b>AWQ · GPTQ</b>가 대표적인 4bit 방식으로, 큰 모델(14B)을 24GB GPU에 얹으려면 필수입니다. (오늘 AWQ는 이 환경에서 출력이 깨져 GPTQ로 바꿨습니다 — 같은 4bit라도 방식마다 호환성이 다릅니다.)</p>
+
+    <div class="analogy">
+      <b>비유 — 이사.</b> VRAM = 방 크기(24평), 모델 = 짐. 14B 원본(28평)은 방에 안 들어감 → 양자화 = 짐을 <b>압축(진공팩)</b>해서 9평으로 줄이면 들어감. AWQ·GPTQ = 압축 방식 브랜드(품질·호환성 차이).
+    </div>
+
+    <h3>왜 중요한가</h3>
+    <p>님은 ML을 아니, 여기에 "서빙·GPU 메모리" 감각만 더하면 <b>어떤 모델을 어느 GPU에 어떻게 얹을지 스스로 판단</b>할 수 있습니다. 4090 한 장에 뭐가 동시에 올라가는지도 이 계산에서 나옵니다.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>모델</th><th>정밀도</th><th class="mono">대략 VRAM</th><th>4090(24GB)</th></tr></thead>
+        <tbody>
+          <tr><td>7B</td><td>16bit</td><td class="mono">~15GB</td><td>OK</td></tr>
+          <tr><td>14B</td><td>16bit(원본)</td><td class="mono">~28GB</td><td>불가</td></tr>
+          <tr><td>14B</td><td>4bit(GPTQ/AWQ)</td><td class="mono">~9GB</td><td>OK ✓</td></tr>
+          <tr><td>32B</td><td>4bit</td><td class="mono">~18GB</td><td>빠듯</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sys">
+      <div class="h">내 시스템에서</div>
+      <p style="margin:4px 0"><b>gn-vllm</b>: Qwen2.5-14B-<b>GPTQ</b>를 vLLM으로 <code>:18000</code>에 서빙(채팅/RAG). 켜지면 ~23GB 점유 → 학습과 <b>번갈아</b> 사용(온디맨드). <b>gn-vlm</b>: LocateAnything-3B(자동라벨링), 유휴 시 자동 언로드. 4090 한 장을 vLLM·VLM·학습이 나눠 씁니다.</p>
+    </div>
+
+    <div class="terms">
+      <span class="term"><b>서빙</b> 모델을 API로</span>
+      <span class="term"><b>vLLM</b> LLM 서빙 엔진</span>
+      <span class="term"><b>VRAM</b> GPU 메모리</span>
+      <span class="term"><b>양자화</b> 정밀도↓ 메모리↓</span>
+      <span class="term"><b>AWQ/GPTQ</b> 4bit 방식</span>
+      <span class="term"><b>KV 캐시</b> 컨텍스트 메모리</span>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>다음 단계 제안.</b> 위 순서대로 개념을 잡은 뒤, 각 주제를 <b>내 시스템에서 직접 실습</b>해보면 훨씬 빨리 익습니다 — 예: <code>docker ps</code>로 컨테이너 보기 · <code>docker logs</code>로 로그 읽기 · <code>nvidia-smi</code>로 GPU 확인 · <code>vLLM 끄기.bat</code>으로 GPU 반납해보기.</p>
+    <p class="mono">GN_ATrain · 인프라 학습 노트 · 2026-08-18 · 웹 아키텍처(1번) 제외, 네트워크(2번)부터</p>
+  </footer>
+</div>
